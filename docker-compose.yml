@@ -1,7 +1,7 @@
 services:
   app:
     build: .
-    image: ${DOCKERHUB_USERNAME:-aabyalbin2004}/taskflow:${APP_VERSION:-1.0.0}
+    image: ${DOCKERHUB_USERNAME:-albinaaby2004}/taskflow:${APP_VERSION:-1.0.0}
     container_name: taskflow-app
     restart: unless-stopped
     ports:

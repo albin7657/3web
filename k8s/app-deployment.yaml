@@ -22,7 +22,7 @@ spec:
       containers:
         - name: taskflow
           # Bump the tag to roll out an update
-          image: aabyalbin2004/taskflow:1.0.0
+          image: albinaaby2004/taskflow:1.0.0
           imagePullPolicy: Always
           ports:
             - containerPort: 3000

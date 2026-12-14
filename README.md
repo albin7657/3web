@@ -117,14 +117,14 @@ npm start            # http://localhost:3000
 ```bash
 docker login
 docker build -t taskflow:1.0.0 .
-docker tag taskflow:1.0.0 aabyalbin2004/taskflow:1.0.0
-docker tag taskflow:1.0.0 aabyalbin2004/taskflow:latest
-docker push aabyalbin2004/taskflow:1.0.0
-docker push aabyalbin2004/taskflow:latest
+docker tag taskflow:1.0.0 albinaaby2004/taskflow:1.0.0
+docker tag taskflow:1.0.0 albinaaby2004/taskflow:latest
+docker push albinaaby2004/taskflow:1.0.0
+docker push albinaaby2004/taskflow:latest
 docker images | grep taskflow
 ```
 
-Docker Hub link: `https://hub.docker.com/r/aabyalbin2004/taskflow`
+Docker Hub link: `https://hub.docker.com/r/albinaaby2004/taskflow`
 
 ## 6. Deploy with Docker Compose (app + MongoDB)
 
@@ -161,7 +161,7 @@ minikube service taskflow-app --url     # Minikube
 **Rolling update evidence:** bump `"version"` in `package.json` to `1.0.1`, then build and push `taskflow:1.0.1`, then:
 
 ```bash
-kubectl set image deployment/taskflow-app taskflow=aabyalbin2004/taskflow:1.0.1
+kubectl set image deployment/taskflow-app taskflow=albinaaby2004/taskflow:1.0.1
 kubectl set env deployment/taskflow-app APP_VERSION=1.0.1
 kubectl rollout status deployment/taskflow-app
 kubectl rollout history deployment/taskflow-app
