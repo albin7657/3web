@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, sans-serif; background: #f4f6fb; margin: 0; padding: 40px 16px; color: #1f2937; }
+    .card { max-width: 520px; margin: 0 auto; background: #fff; border-radius: 12px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,.06); }
+    h1 { margin: 0 0 4px; }
+    .status { font-size: 13px; color: #6b7280; margin-bottom: 20px; }
+    form { display: flex; gap: 8px; margin-bottom: 16px; }
+    input { flex: 1; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; }
+    button { padding: 10px 14px; border: 0; border-radius: 8px; background: #2563eb; color: #fff; cursor: pointer; }
+    ul { list-style: none; padding: 0; margin: 0; }
+    li { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #f0f0f0; }
+    li span { flex: 1; }
+    li.done span { text-decoration: line-through; color: #9ca3af; }
+    .del { background: #ef4444; padding: 6px 10px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>TaskFlow</h1>
+    <div class="status" id="status">Checking status...</div>
+    <form id="form">
+      <input id="title" placeholder="What needs to be done?" required />
+      <button type="submit">Add</button>
+    </form>
+    <ul id="list"></ul>
+  </div>
+
+  <script>
+    const list = document.getElementById('list');
+
+    async function loadStatus() {
+      const r = await fetch('/health');
+      const h = await r.json();
+      document.getElementById('status').textContent =
+        `v${h.version} · database: ${h.database}`;
+    }
+
+    async function loadTasks() {
+      const r = await fetch('/api/tasks');
+      const tasks = await r.json();
+      list.innerHTML = '';
+      tasks.forEach(t => {
+        const li = document.createElement('li');
+        if (t.completed) li.className = 'done';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.checked = t.completed;
+        cb.onchange = () => update(t._id, { completed: cb.checked });
+        const span = document.createElement('span');
+        span.textContent = t.title;
+        const del = document.createElement('button');
+        del.className = 'del';
+        del.textContent = 'Delete';
+        del.onclick = () => remove(t._id);
+        li.append(cb, span, del);
+        list.appendChild(li);
+      });
+    }
+
+    async function update(id, body) {
+      await fetch(`/api/tasks/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      });
+      loadTasks();
+    }
+
+    async function remove(id) {
+      await fetch(`/api/tasks/${id}`, { method: 'DELETE' });
+      loadTasks();
+    }
+
+    document.getElementById('form').onsubmit = async e => {
+      e.preventDefault();
+      const input = document.getElementById('title');
+      await fetch('/api/tasks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: input.value })
+      });
+      input.value = '';
+      loadTasks();
+    };
+
+    loadStatus();
+    loadTasks();
+  </script>
+</body>
+</html>

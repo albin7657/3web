@@ -1,0 +1,13 @@
+node_modules
+npm-debug.log
+.git
+.github
+.gitignore
+.env
+tests
+k8s
+coverage
+README.md
+docker-compose.yml
+Dockerfile
+.dockerignore

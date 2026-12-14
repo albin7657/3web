@@ -1,0 +1,45 @@
+services:
+  app:
+    build: .
+    image: ${DOCKERHUB_USERNAME:-aabyalbin2004}/taskflow:${APP_VERSION:-1.0.0}
+    container_name: taskflow-app
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-3000}:3000"
+    environment:
+      PORT: 3000
+      APP_VERSION: ${APP_VERSION:-1.0.0}
+      MONGO_URI: mongodb://${MONGO_ROOT_USER:-admin}:${MONGO_ROOT_PASSWORD:-TaskFlow2026Secure}@mongo:27017/${MONGO_DB:-taskflow}?authSource=admin
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - taskflow-net
+
+  mongo:
+    image: mongo:7
+    container_name: taskflow-mongo
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:-admin}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:-TaskFlow2026Secure}
+      MONGO_INITDB_DATABASE: ${MONGO_DB:-taskflow}
+    volumes:
+      - mongo-data:/data/db          # persistent storage
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+    networks:
+      - taskflow-net
+    # MongoDB is NOT exposed to the host; only the app can reach it over taskflow-net
+
+networks:
+  taskflow-net:
+    driver: bridge
+
+volumes:
+  mongo-data:
+    driver: local
